@@ -33,7 +33,7 @@ export default function DeleteVault({ vaultId, vaultName }: DeleteVaultProps) {
     return (
         <Dialog>
             <DialogTrigger asChild>
-                <Button variant={"destructive"}>Delete <Trash2 className='h-5 ml-1 w-5 ' strokeWidth={1.5} /></Button>
+                <Button size={"icon"} className='rounded-full p-2' variant={"destructive"}><Trash2  strokeWidth={2} /></Button>
             </DialogTrigger>
             <DialogContent className=' flex flex-col items-center'>
                 <DialogHeader className=' w-full'>

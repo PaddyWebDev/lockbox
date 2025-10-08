@@ -17,3 +17,11 @@ export async function getVaultByUserId(userId: string) {
     },
   });
 }
+
+export async function getVaultByGroupId(groupId: string){
+  return await db.vault.findMany({
+    where: {
+      vaultGroupId: groupId
+    }
+  })
+}

@@ -26,11 +26,23 @@ model User {
   VaultItem          Vault[]
   VerificationToken  VerificationToken[]
   PasswordResetToken PasswordResetToken[]
+  VaultGroup         VaultGroup[]
+}
+
+model VaultGroup {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String
+  owner     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  Vaults Vault[]
 }
 
 model Vault {
   id        String   @id @default(cuid())
-  vaultName String
+  vaultName String   @unique
   userName  String
   password  String
   url       String?
@@ -38,8 +50,10 @@ model Vault {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  userId String
-  owner  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  owner        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  VaultGroup   VaultGroup? @relation(fields: [vaultGroupId], references: [id])
+  vaultGroupId String?
 }
 
 model VerificationToken {

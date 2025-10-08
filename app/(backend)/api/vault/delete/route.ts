@@ -8,6 +8,17 @@ export async function DELETE(request: NextRequest) {
       return new NextResponse("Vault id is required", { status: 400 });
     }
 
+    const checkIfExists = await db.vault.findUnique({
+      where: {
+        id: vaultId,
+      },
+      select: {
+        vaultName: true,
+      },
+    });
+    if (!checkIfExists)
+      return new NextResponse("Vault not found", { status: 404 });
+
     const status = await db?.vault.delete({
       where: {
         id: vaultId,

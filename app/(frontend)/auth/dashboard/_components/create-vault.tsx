@@ -96,7 +96,7 @@ export default function CreateVault() {
     return (
         <Dialog open={open} onOpenChange={setOpen} >
             <DialogTrigger asChild>
-                <Button className="mt-5 sm:w-auto md:mr-8 mr-3"><Plus strokeWidth={2} />Create Vault</Button>
+                <Button className=" sm:w-auto md:mr-8 mr-3"><Plus strokeWidth={2} />Create Vault</Button>
             </DialogTrigger>
 
             <DialogContent className="max-w-md w-[90%] sm:w-[400px] rounded-2xl" >
