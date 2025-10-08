@@ -1,0 +1,87 @@
+"use client";
+
+import VaultItemCard from "./_components/vault-item-card";
+import PasswordGenerator from "./_components/password-generator";
+import { Search } from "lucide-react";
+import { useState } from "react";
+import { ExclamationTriangleIcon } from "@radix-ui/react-icons";
+import { Vault } from "@prisma/client";
+import CreateVault from "./_components/create-vault";
+import queryClient from "@/lib/tanstack-query";
+import { getVaultByUserId } from "@/hooks/vault";
+import { getSessionUser } from "@/hooks/user";
+import { useQuery } from "@tanstack/react-query";
+
+async function fetchVaultList() {
+  const session = await getSessionUser();
+  const data = await getVaultByUserId(session?.user.id!)
+  return data;
+}
+
+export default function Dashboard() {
+  const [search, setSearch] = useState("");
+
+  const { data: vaultItems = [], isLoading, error } = useQuery({
+    queryKey: ["vaultList"],
+    queryFn: fetchVaultList,
+  });
+
+
+
+  if (isLoading)
+    return (
+      <div className="w-full min-h-dvh flex items-center justify-center dark:bg-neutral-950 bg-neutral-100">
+        <h1 className="text-center mt-20 dark:text-neutral-50 text-neutral-950 text-2xl font-bold">Loading vault...</h1>
+      </div>
+    )
+  if (error)
+    return (
+      <div className="w-full min-h-dvh flex items-center justify-center dark:bg-neutral-950 bg-neutral-100">
+        <h1 className="text-center mt-20 dark:text-red-500 text-red-600 text-2xl font-bold flex items-center gap-2">Error Occurred <ExclamationTriangleIcon className="h-6 w-6" strokeWidth={2} /></h1>
+      </div>
+    );
+
+
+
+
+
+  return (
+    <section className="min-h-dvh bg-gray-50 dark:bg-neutral-900 text-gray-900 dark:text-white w-full">
+      <div className="w-full flex justify-end mt-[10dvh]  ">
+        <CreateVault  />
+      </div>
+      <div className="w-[90dvw]  mx-auto mt-5">
+
+        <div className="flex md:w-[35rem] mx-auto mt-8 items-center justify-start gap-2 w-full border-white  bg-white dark:bg-neutral-800 rounded-lg shadow px-3 py-2 border  dark:border-neutral-700">
+          <Search size={18} className="text-gray-400 " />
+          <input
+            type="text"
+            placeholder="Search vault..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="flex-1 bg-transparent outline-none text-sm"
+          />
+        </div>
+
+        <section className="p-6 flex items-start justify-evenly mt-5 rounded-md ">
+          {
+            vaultItems.length < 1 ? (
+              <div className="flex items-center justify-center w-full mx-auto">
+                <h1 className="text-2xl font-bold dark:text-neutral-50 text-neutral-950 text-center">No vault items found.</h1>
+              </div>
+
+            ) : (
+              vaultItems.map((item: Vault) => (
+                <VaultItemCard key={item.id} vault={item} />
+              ))
+            )
+          }
+        </section>
+
+        <section className="p-6">
+          <PasswordGenerator />
+        </section>
+      </div>
+    </section>
+  );
+}
